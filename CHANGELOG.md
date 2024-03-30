@@ -1,6 +1,11 @@
 CHANGELOG
 =========
 
+1.6.0
+-----
+- Added support for `active` styles, fixes #12.
+- Added support for Symfony 7.
+
 1.5.0
 -----
 - Added ability to negate roles with an exclamation mark, fixes #4.
