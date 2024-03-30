@@ -246,8 +246,26 @@ final class MenuExtensionTest extends TestCase
 
     /**
      * @throws LoaderError
+     * @throws RuntimeError
+     * @throws SyntaxError
      */
-    private function mockTwigEnvironment(): MockObject
+    public function testRenderMenuBootstrap5WithActiveDropdownStyles(): void
+    {
+        /** @var TwigEnvironment $mockTwigEnvironment */
+        $mockTwigEnvironment = $this->mockTwigEnvironment('app_dropdown_item_8_route');
+
+        $menuExtension = new MenuExtension(self::$mockMenus, 5, true, true);
+        $menu = $menuExtension->renderMenu($mockTwigEnvironment, 'main');
+
+        $this->assertMatchesSnapshot($menu);
+    }
+
+    /**
+     * @param mixed $activeRoute
+     *
+     * @throws LoaderError
+     */
+    private function mockTwigEnvironment(string $activeRoute = 'app_link_1_route'): MockObject
     {
         $loader = new FilesystemLoader([], $this->rootPath);
         $loader->addPath('Resources/views', 'BootstrapMenu');
@@ -261,12 +279,20 @@ final class MenuExtensionTest extends TestCase
 
         $twigMock->addGlobal('app', [
             'request' => [
-                'attributes' => new class() {
+                'attributes' => new class($activeRoute) {
+                    private $activeRoute;
+
+                    public function __construct(string $activeRoute)
+                    {
+                        $this->activeRoute = $activeRoute;
+                    }
+
                     public function get(string $name): ?string
                     {
                         switch ($name) {
                             case '_route':
-                                return 'app_link_1_route';
+                                return $this->activeRoute;
+
                             default:
                                 return null;
                         }
@@ -283,9 +309,7 @@ final class MenuExtensionTest extends TestCase
 
         $securityExtensionMock
             ->method('isGranted')
-            ->willReturnCallback(function ($expression) {
-                return \in_array($expression, ['ROLE_USER', 'ROLE_SUPPORT'], true);
-            })
+            ->willReturnCallback(static fn ($expression) => \in_array($expression, ['ROLE_USER', 'ROLE_SUPPORT'], true))
         ;
 
         $twigMock

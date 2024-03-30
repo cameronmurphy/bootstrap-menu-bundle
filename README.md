@@ -3,7 +3,7 @@ Bootstrap Menu Bundle
 [![CircleCI](https://dl.circleci.com/status-badge/img/circleci/34vMYXApuzs6spAruM7wQy/JcJXpZqKaYA52SDiAunsPM/tree/main.svg?style=svg&circle-token=691995787d3ce0e1396b73f77a37252166a990c2)](https://dl.circleci.com/status-badge/redirect/circleci/34vMYXApuzs6spAruM7wQy/JcJXpZqKaYA52SDiAunsPM/tree/main)
 
 A simple [Symfony](https://symfony.com/) bundle for defining your application's menus in configuration and rendering them to work with
-[Bootstrap](https://getbootstrap.com/)'s [Navbar](https://getbootstrap.com/docs/5.0/components/navbar/) component. This bundle supports
+[Bootstrap](https://getbootstrap.com/)'s [Navbar](https://getbootstrap.com/docs/5.2/components/navbar/) component. This bundle supports
 Bootstrap versions 4 and 5.
 
 Installation
@@ -20,6 +20,8 @@ Below is a very simple menu called `main` with only a single 'Logout' link.
 ```yaml
 bootstrap_menu:
   version: 5 # Optional, defaults to Bootstrap 5
+  dropdown_active_style: false # Optional, defaults to false
+  dropdown_item_active_style: false # Optional, defaults to false
   menus:
     main:
       items:
@@ -29,7 +31,7 @@ bootstrap_menu:
 ```
 
 Then within your template you can render your menu in a Navbar by passing the name of your menu to `render_bootstrap_menu`. This markup is
-taken from the [Bootstrap Navbar Fixed example](https://getbootstrap.com/docs/5.0/examples/navbar-fixed/). The Bootstrap 4 version is
+taken from the [Bootstrap Navbar Fixed example](https://getbootstrap.com/docs/5.2/examples/navbar-fixed/). The Bootstrap 4 version is
 [here](https://getbootstrap.com/docs/4.6/examples/navbar-fixed)
 ```twig
 <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
@@ -50,7 +52,7 @@ taken from the [Bootstrap Navbar Fixed example](https://getbootstrap.com/docs/5.
 ```
 Result:
 
-![Example 1](https://user-images.githubusercontent.com/1300032/54358791-4f00fb00-46b5-11e9-817c-4b8101305a2b.png)
+![Example 1](https://github.com/cameronmurphy/bootstrap-menu-bundle/assets/1300032/128ec4b0-2f26-40d9-af14-c7ef5efc0f9d)
 
 ### Route parameters
 Perhaps your route requires parameters. You can also specify these.
@@ -98,7 +100,7 @@ bootstrap_menu:
 ```
 Result:
 
-![Example 2](https://user-images.githubusercontent.com/1300032/54359374-9fc52380-46b6-11e9-9c0c-bea934d9f0a2.png)
+![Example 2](https://github.com/cameronmurphy/bootstrap-menu-bundle/assets/1300032/88b57cd9-2d1d-4389-870c-c3fbce0613d7)
 
 #### Dividers
 Dropdowns can also contain [Dividers](https://getbootstrap.com/docs/4.3/components/dropdowns/#dividers) to separate groups of related menu
@@ -122,7 +124,7 @@ bootstrap_menu:
 ```
 Result:
 
-![Example 3](https://user-images.githubusercontent.com/1300032/54359921-bf108080-46b7-11e9-8101-faf2526697ef.png)
+![Example 3](https://github.com/cameronmurphy/bootstrap-menu-bundle/assets/1300032/06ffb618-32d6-48ad-9641-38a59ccade8c)
 
 #### Headers
 Dividers that also contain a `label` become [Headers](https://getbootstrap.com/docs/4.3/components/dropdowns/#headers).
@@ -150,7 +152,7 @@ bootstrap_menu:
 ```
 Result:
 
-![Example 4](https://user-images.githubusercontent.com/1300032/54360188-73120b80-46b8-11e9-9af7-6150182b8243.png)
+![Example 4](https://github.com/cameronmurphy/bootstrap-menu-bundle/assets/1300032/6363a9b3-a5c4-4d39-9f04-a569dc286517)
 
 #### Security
 Certain parts of the menu may be locked down by role. This following example only allows administrators to change their password.
@@ -179,7 +181,7 @@ bootstrap_menu:
 ```
 For a user without `ROLE_ADMINISTRATOR` they would see:
 
-![Example 5](https://user-images.githubusercontent.com/1300032/54361573-60e59c80-46bb-11e9-89db-669a02f4b82b.png)
+![Example 5](https://github.com/cameronmurphy/bootstrap-menu-bundle/assets/1300032/aa90ef88-72de-4b27-b474-096579f539b1)
 
 The reason for this is Bootstrap Menu Bundle intelligently prunes Dropdowns to remove unnecessary Dividers. Because the user is not
 permitted to see any items between 'Password Stuff' and 'Other Stuff', the 'Password Stuff' Divider is also pruned.
@@ -218,3 +220,19 @@ bootstrap_menu:
               label: 'Users'
               route: 'app_user_list'
 ```
+
+#### Active styles
+Out of the box, top level menu items are given the [`active` class](https://getbootstrap.com/docs/5.2/components/navbar/#nav) when the
+current route matches the menu item's route. In this example we're on the 'Reports' page.
+
+![Example 6](https://github.com/cameronmurphy/bootstrap-menu-bundle/assets/1300032/8322b338-3f0d-4940-ab61-900e59886714)
+
+##### Dropdown active styles
+It's not documented, but the `active` class also works on dropdowns and dropdown items. To enable for dropdowns, set `dropdown_active_style`
+to `true` in the config.
+
+![Example 7](https://github.com/cameronmurphy/bootstrap-menu-bundle/assets/1300032/fb9c2645-9826-48c3-9ac4-2c6406e09bab)
+
+To enable for dropdown items, set `dropdown_item_active_style` to true.
+
+![Example 8](https://github.com/cameronmurphy/bootstrap-menu-bundle/assets/1300032/92e12bd9-ab28-44eb-ad2a-91fd3fab2a57)
