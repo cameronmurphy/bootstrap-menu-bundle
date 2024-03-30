@@ -19,11 +19,19 @@ class MenuExtension extends AbstractExtension
      */
     private $menus;
     private $bootstrapVersion;
+    private $dropdownActiveStyle;
+    private $dropdownItemActiveStyle;
 
-    public function __construct(array $menus, int $bootstrapVersion)
-    {
+    public function __construct(
+        array $menus,
+        int $bootstrapVersion,
+        bool $dropdownActiveStyle = false,
+        bool $dropdownItemActiveStyle = false
+    ) {
         $this->menus = $menus;
         $this->bootstrapVersion = $bootstrapVersion;
+        $this->dropdownActiveStyle = $dropdownActiveStyle;
+        $this->dropdownItemActiveStyle = $dropdownItemActiveStyle;
     }
 
     public function getFunctions(): array
@@ -63,6 +71,8 @@ class MenuExtension extends AbstractExtension
         foreach ($menuDefinition['items'] as $menuItem) {
             $variables = [
                 'bootstrap_version' => $this->bootstrapVersion,
+                'dropdown_active_style' => $this->dropdownActiveStyle,
+                'dropdown_item_active_style' => $this->dropdownItemActiveStyle,
                 'menu_item' => $menuItem,
             ];
 

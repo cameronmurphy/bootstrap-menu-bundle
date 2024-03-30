@@ -8,7 +8,8 @@
       <h6 class="dropdown-header">{{ menu_item.label }}</h6>
     {% endif %}
   {% else %}
-    <a class="dropdown-item" {% include '@BootstrapMenu/href.html.twig' with { menu_item } %}>
+    {% set is_active = dropdown_item_active_style and  menu_item.route is defined and app.request.attributes.get('_route') == menu_item.route %}
+    <a class="dropdown-item{% if is_active %} active{% endif %}"{% if is_active %} aria-current="page"{% endif %} {% include '@BootstrapMenu/href.html.twig' with { menu_item } %}>
       {{- menu_item.label -}}
     </a>
   {% endif %}

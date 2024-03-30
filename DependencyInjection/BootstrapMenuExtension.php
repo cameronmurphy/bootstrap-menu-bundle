@@ -23,6 +23,8 @@ class BootstrapMenuExtension extends Extension
         $config = $this->processConfiguration($configuration, $configs);
 
         $container->setParameter('bootstrap_menu.version', $config['version']);
+        $container->setParameter('bootstrap_menu.dropdown_active_style', $config['dropdown_active_style']);
+        $container->setParameter('bootstrap_menu.dropdown_item_active_style', $config['dropdown_item_active_style']);
         $container->setParameter('bootstrap_menu.menus', $config['menus']);
     }
 }
