@@ -12,7 +12,6 @@ return $config
         '@PhpCsFixer:risky' => true,
         '@PHPUnit84Migration:risky' => true,
         'concat_space' => ['spacing' => 'one'],
-        // Conflicts with PSR-2, which phpcs enforces
         'single_line_empty_body' => false,
     ])
     ->setRiskyAllowed(true)

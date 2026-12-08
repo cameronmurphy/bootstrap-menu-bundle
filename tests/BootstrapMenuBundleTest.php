@@ -27,7 +27,6 @@ final class BootstrapMenuBundleTest extends TestCase
 
     public function testPathContainsTemplates(): void
     {
-        // TwigBundle registers <bundle path>/templates as the @BootstrapMenu namespace
         self::assertFileExists((new BootstrapMenuBundle())->getPath() . '/templates/link.html.twig');
     }
 
@@ -89,7 +88,6 @@ final class BootstrapMenuBundleTest extends TestCase
 
     private function load(array $config): ContainerBuilder
     {
-        // Always set by the kernel, and required when loading a bundle extension prior to Symfony 8
         $container = new ContainerBuilder(new ParameterBag([
             'kernel.environment' => 'test',
             'kernel.build_dir' => sys_get_temp_dir(),

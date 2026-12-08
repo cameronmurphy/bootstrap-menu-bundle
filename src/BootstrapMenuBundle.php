@@ -65,9 +65,6 @@ class BootstrapMenuBundle extends AbstractBundle
         ;
     }
 
-    /**
-     * Menu items can be links, dividers or dropdowns. Dropdowns contain a further level of items, which can be links or dividers.
-     */
     private static function configureItemsNode(NodeBuilder $builder, int $depth = 1): void
     {
         $builder
