@@ -202,6 +202,11 @@ final class MenuExtensionTest extends TestCase
                     'route_parameters' => [],
                     'roles' => ['ROLE_USER', '!ROLE_SUPPORT'],
                 ],
+                'link_3' => [
+                    'label' => 'Link 3 (should render a nav-link linking to Disney)',
+                    'url' => 'https://disney.com',
+                    'roles' => [],
+                ],
             ],
         ],
     ];
