@@ -13,12 +13,15 @@ jobs:
             - composer-v1-symfony-<< parameters.symfony-version >>-{{ checksum "composer.json" }}
       - run:
           name: Install dependencies (Symfony << parameters.symfony-version >>)
+          # Symfony Flex restricts every symfony/* package to the version being tested, not only those this bundle requires directly
           command: |
-            composer update --no-interaction --no-progress --with-all-dependencies \
-              --with "symfony/config:<< parameters.symfony-version >>" \
-              --with "symfony/dependency-injection:<< parameters.symfony-version >>" \
-              --with "symfony/security-bundle:<< parameters.symfony-version >>" \
-              --with "symfony/twig-bundle:<< parameters.symfony-version >>"
+            composer global config --no-plugins allow-plugins.symfony/flex true
+            composer global require --no-interaction --no-progress --no-scripts --no-plugins symfony/flex
+            composer config extra.symfony.require "<< parameters.symfony-version >>"
+            composer update --no-interaction --no-progress
+      - run:
+          name: Show installed Symfony packages
+          command: composer show 'symfony/*'
       - save_cache:
           key: composer-v1-symfony-<< parameters.symfony-version >>-{{ checksum "composer.json" }}
           paths:
@@ -35,4 +38,4 @@ workflows:
       - lint-and-test:
           matrix:
             parameters:
-              symfony-version: ['6.4.*', '7.4.*', '^8.0']
+              symfony-version: ['6.4.*', '7.4.*', '8.*']
