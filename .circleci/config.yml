@@ -1,16 +1,28 @@
 version: 2.1
-orbs:
-  php: circleci/php@1.1.0
 jobs:
   lint-and-test:
+    parameters:
+      symfony-version:
+        type: string
     docker:
-      - image: cimg/php:8.3.4
+      - image: cimg/php:8.5
     steps:
       - checkout
-      - php/install-composer:
-          install-version: '2.7.2'
-      - php/install-packages:
-          cache-key: 'composer.json'
+      - restore_cache:
+          keys:
+            - composer-v1-symfony-<< parameters.symfony-version >>-{{ checksum "composer.json" }}
+      - run:
+          name: Install dependencies (Symfony << parameters.symfony-version >>)
+          command: |
+            composer update --no-interaction --no-progress --with-all-dependencies \
+              --with "symfony/config:<< parameters.symfony-version >>" \
+              --with "symfony/dependency-injection:<< parameters.symfony-version >>" \
+              --with "symfony/security-bundle:<< parameters.symfony-version >>" \
+              --with "symfony/twig-bundle:<< parameters.symfony-version >>"
+      - save_cache:
+          key: composer-v1-symfony-<< parameters.symfony-version >>-{{ checksum "composer.json" }}
+          paths:
+            - ~/.cache/composer
       - run:
           name: Lint
           command: composer lint
@@ -20,4 +32,7 @@ jobs:
 workflows:
   lint-and-test:
     jobs:
-      - lint-and-test
+      - lint-and-test:
+          matrix:
+            parameters:
+              symfony-version: ['6.4.*', '7.4.*', '^8.0']

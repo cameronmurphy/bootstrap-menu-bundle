@@ -27,7 +27,7 @@ class Configuration implements ConfigurationInterface
             ->fixXmlConfig('menu')
             ->children()
                 ->integerNode('version')
-                    ->max(5)
+                    ->max(6)
                     ->min(4)
                     ->defaultValue(5)
                 ->end()

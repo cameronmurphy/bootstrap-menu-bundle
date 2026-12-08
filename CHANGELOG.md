@@ -1,6 +1,13 @@
 CHANGELOG
 =========
 
+Unreleased
+----------
+- Added support for Symfony 8.
+- Added experimental support for Bootstrap 6 (currently in alpha), set `version: 6` to render dropdowns using the new Menu component.
+- Services are now registered in PHP rather than XML, as XML service configuration was removed in Symfony 8.
+- Templates no longer use Twig's deprecated `spaceless` filter.
+
 1.6.0
 -----
 - Added support for `active` styles, fixes #12.

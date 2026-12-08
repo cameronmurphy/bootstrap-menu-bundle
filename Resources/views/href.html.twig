@@ -1,3 +1,7 @@
-{% apply spaceless %}
-  href="{% if menu_item.route is defined %}{{ path(menu_item.route, menu_item.route_parameters) }}{% elseif menu_item.url is defined %}{{ menu_item.url }}{% else %}#{% endif %}"
-{% endapply %}
+{%- if menu_item.route is defined -%}
+  href="{{ path(menu_item.route, menu_item.route_parameters) }}"
+{%- elseif menu_item.url is defined -%}
+  href="{{ menu_item.url }}"
+{%- else -%}
+  href="#"
+{%- endif -%}

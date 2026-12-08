@@ -4,7 +4,7 @@ Bootstrap Menu Bundle
 
 A simple [Symfony](https://symfony.com/) bundle for defining your application's menus in configuration and rendering them to work with
 [Bootstrap](https://getbootstrap.com/)'s [Navbar](https://getbootstrap.com/docs/5.2/components/navbar/) component. This bundle supports
-Bootstrap versions 4 and 5.
+Bootstrap versions 4 and 5, with experimental support for Bootstrap 6 (see [Bootstrap 6](#bootstrap-6)).
 
 Installation
 ------------
@@ -19,7 +19,7 @@ Your menus are defined in `config/packages/bootstrap_menu.yaml`.
 Below is a very simple menu called `main` with only a single 'Logout' link.
 ```yaml
 bootstrap_menu:
-  version: 5 # Optional, defaults to Bootstrap 5
+  version: 5 # Optional, one of 4, 5 or 6, defaults to Bootstrap 5
   dropdown_active_style: false # Optional, defaults to false
   dropdown_item_active_style: false # Optional, defaults to false
   menus:
@@ -236,3 +236,30 @@ to `true` in the config.
 To enable for dropdown items, set `dropdown_item_active_style` to true.
 
 ![Example 8](https://github.com/cameronmurphy/bootstrap-menu-bundle/assets/1300032/92e12bd9-ab28-44eb-ad2a-91fd3fab2a57)
+
+Bootstrap 6
+-----------
+Bootstrap 6 is currently in alpha, so support for it is experimental and the rendered markup may change in a minor release of this bundle
+to follow changes made before Bootstrap 6 is stable. To opt in, set `version` to `6`.
+```yaml
+bootstrap_menu:
+  version: 6
+```
+
+Bootstrap 6 replaces the Dropdown component with [Menu](https://getbootstrap.com/docs/6.0/components/menu/). All the configuration
+above works the same way, but dropdowns are rendered using the Menu markup instead:
+
+| Bootstrap 4 / 5                                 | Bootstrap 6                               |
+|-------------------------------------------------|-------------------------------------------|
+| `<li class="nav-item dropdown">`                | `<li class="nav-item">`                   |
+| `<a class="nav-link dropdown-toggle" href="#">` | `<button class="nav-link" type="button">` |
+| `data-bs-toggle="dropdown"`                     | `data-bs-toggle="menu"`                   |
+| `<div class="dropdown-menu">`                   | `<div class="menu">`                      |
+| `<a class="dropdown-item">`                     | `<a class="menu-item">`                   |
+| `<div class="dropdown-divider"></div>`          | `<hr class="menu-divider">`               |
+| `<h6 class="dropdown-header">`                  | `<h6 class="menu-header">`                |
+
+`dropdown_active_style` and `dropdown_item_active_style` apply to menus and menu items respectively.
+
+The Navbar itself has also changed in Bootstrap 6, it now collapses into a Drawer rather than using Collapse. Render your menu inside the
+`<ul class="navbar-nav">` of the markup from the [Bootstrap 6 Navbar documentation](https://getbootstrap.com/docs/6.0/components/navbar/).
