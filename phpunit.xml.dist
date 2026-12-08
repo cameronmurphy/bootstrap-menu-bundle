@@ -19,15 +19,14 @@
 
     <testsuites>
         <testsuite name="Project Test Suite">
-            <directory>Tests</directory>
+            <directory>tests</directory>
         </testsuite>
     </testsuites>
 
     <source ignoreSuppressionOfDeprecations="true">
         <include>
-            <directory>DependencyInjection</directory>
-            <directory>Twig</directory>
-            <directory>Resources/views</directory>
+            <directory>src</directory>
+            <directory>templates</directory>
         </include>
     </source>
 </phpunit>

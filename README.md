@@ -6,6 +6,13 @@ A simple [Symfony](https://symfony.com/) bundle for defining your application's 
 [Bootstrap](https://getbootstrap.com/)'s [Navbar](https://getbootstrap.com/docs/5.2/components/navbar/) component. This bundle supports
 Bootstrap versions 4 and 5, with experimental support for Bootstrap 6 (see [Bootstrap 6](#bootstrap-6)).
 
+Requirements
+------------
+- PHP 8.1+
+- Symfony 6.4, 7.x or 8.x
+
+For older versions of PHP or Symfony, use version 1.x of this bundle.
+
 Installation
 ------------
 ```bash
