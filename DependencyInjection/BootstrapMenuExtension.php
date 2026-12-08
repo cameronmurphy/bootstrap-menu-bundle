@@ -24,7 +24,6 @@ class BootstrapMenuExtension extends Extension
         $container->setParameter('bootstrap_menu.dropdown_item_active_style', $config['dropdown_item_active_style']);
         $container->setParameter('bootstrap_menu.menus', $config['menus']);
 
-        // Services are registered in PHP rather than loaded from XML, as XML service configuration was removed in Symfony 8.
         $container
             ->register('camurphy.bootstrap_menu.twig.menu_extension', MenuExtension::class)
             ->setPublic(false)

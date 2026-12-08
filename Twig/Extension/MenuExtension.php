@@ -77,7 +77,6 @@ class MenuExtension extends AbstractExtension
             ];
 
             if (\array_key_exists('items', $menuItem) && \count($menuItem['items']) > 0) {
-                // Bootstrap 6 replaced the Dropdown component with Menu
                 $template = $this->bootstrapVersion >= 6 ? 'menu.html.twig' : 'dropdown.html.twig';
             } else {
                 $template = 'link.html.twig';
@@ -89,9 +88,6 @@ class MenuExtension extends AbstractExtension
         return self::stripWhitespaceBetweenTags($html);
     }
 
-    /**
-     * Equivalent to Twig's deprecated `spaceless` filter.
-     */
     private static function stripWhitespaceBetweenTags(string $html): string
     {
         return trim(preg_replace('/>\s+</', '><', $html));

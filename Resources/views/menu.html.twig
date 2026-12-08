@@ -1,4 +1,3 @@
-{# Bootstrap 6+ Menu, the successor to the Dropdown component #}
 {% set is_active = dropdown_active_style and app.request.attributes.get('_route') in menu_item.items|map(item => item.route is defined ? item.route : null) %}
 
 <li class="nav-item">

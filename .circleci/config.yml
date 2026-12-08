@@ -13,7 +13,6 @@ jobs:
             - composer-v1-symfony-<< parameters.symfony-version >>-{{ checksum "composer.json" }}
       - run:
           name: Install dependencies (Symfony << parameters.symfony-version >>)
-          # Symfony Flex restricts every symfony/* package to the version being tested, not only those this bundle requires directly
           command: |
             composer global config --no-plugins allow-plugins.symfony/flex true
             composer global require --no-interaction --no-progress --no-scripts --no-plugins symfony/flex

@@ -51,7 +51,6 @@ final class BootstrapMenuExtensionTest extends TestCase
         self::assertTrue($definition->hasTag('twig.extension'));
         self::assertFalse($definition->isPublic());
 
-        // Make the service public so it can be built and fetched from the compiled container
         $definition->setPublic(true);
         $container->compile();
 
