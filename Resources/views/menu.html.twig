@@ -1,0 +1,13 @@
+{% set is_active = dropdown_active_style and app.request.attributes.get('_route') in menu_item.items|map(item => item.route is defined ? item.route : null) %}
+
+<li class="nav-item">
+  <button class="nav-link{% if is_active %} active{% endif %}"{% if is_active %} aria-current="page"{% endif %} type="button" data-bs-toggle="menu" aria-expanded="false">
+    {{- menu_item.label -}}
+  </button>
+  <div class="menu">
+    {% for menu_item in menu_item.items %}
+      {% set menu_item = menu_item|merge({ 'index': loop.index0 }) %}
+      {% include '@BootstrapMenu/menu_item.html.twig' with { menu_item, dropdown_item_active_style } %}
+    {% endfor %}
+  </div>
+</li>

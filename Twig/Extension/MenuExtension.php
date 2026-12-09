@@ -51,7 +51,7 @@ class MenuExtension extends AbstractExtension
         $html = '';
 
         if (!\array_key_exists($menuName, $this->menus)) {
-            throw new \RuntimeException(sprintf('Menu %s is not configured', $menuName));
+            throw new \RuntimeException(\sprintf('Menu %s is not configured', $menuName));
         }
 
         $menuDefinition = $this->menus[$menuName];
@@ -77,13 +77,20 @@ class MenuExtension extends AbstractExtension
             ];
 
             if (\array_key_exists('items', $menuItem) && \count($menuItem['items']) > 0) {
-                $html .= $environment->render('@BootstrapMenu/dropdown.html.twig', $variables);
+                $template = $this->bootstrapVersion >= 6 ? 'menu.html.twig' : 'dropdown.html.twig';
             } else {
-                $html .= $environment->render('@BootstrapMenu/link.html.twig', $variables);
+                $template = 'link.html.twig';
             }
+
+            $html .= $environment->render('@BootstrapMenu/' . $template, $variables);
         }
 
-        return $html;
+        return self::stripWhitespaceBetweenTags($html);
+    }
+
+    private static function stripWhitespaceBetweenTags(string $html): string
+    {
+        return trim(preg_replace('/>\s+</', '><', $html));
     }
 
     /**

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Camurphy\BootstrapMenuBundle\Tests\Twig\Extension;
 
 use Camurphy\BootstrapMenuBundle\Twig\Extension\MenuExtension;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Spatie\Snapshots\MatchesSnapshots;
 use Symfony\Bridge\Twig\Extension\SecurityExtension;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Environment as TwigEnvironment;
 use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
@@ -18,14 +20,11 @@ use Twig\TwigFunction;
 
 /**
  * @internal
- *
- * @coversNothing
  */
+#[CoversClass(MenuExtension::class)]
 final class MenuExtensionTest extends TestCase
 {
     use MatchesSnapshots;
-
-    private $rootPath;
 
     private static $mockMenus = [
         'main' => [
@@ -203,27 +202,25 @@ final class MenuExtensionTest extends TestCase
                     'route_parameters' => [],
                     'roles' => ['ROLE_USER', '!ROLE_SUPPORT'],
                 ],
+                'link_3' => [
+                    'label' => 'Link 3 (should render a nav-link linking to Disney)',
+                    'url' => 'https://disney.com',
+                    'roles' => [],
+                ],
             ],
         ],
     ];
 
-    protected function setUp(): void
-    {
-        $this->rootPath = realpath(__DIR__ . '/../../../');
-    }
-
     /**
      * @throws LoaderError
      * @throws RuntimeError
      * @throws SyntaxError
      */
-    public function testRenderMenuBootstrap4(): void
+    #[DataProvider('bootstrapVersionProvider')]
+    public function testRenderMenu(int $bootstrapVersion): void
     {
-        /** @var TwigEnvironment $mockTwigEnvironment */
-        $mockTwigEnvironment = $this->mockTwigEnvironment();
-
-        $menuExtension = new MenuExtension(self::$mockMenus, 4);
-        $menu = $menuExtension->renderMenu($mockTwigEnvironment, 'main');
+        $menuExtension = new MenuExtension(self::$mockMenus, $bootstrapVersion);
+        $menu = $menuExtension->renderMenu($this->createTwigEnvironment(), 'main');
 
         $this->assertMatchesSnapshot($menu);
     }
@@ -233,13 +230,11 @@ final class MenuExtensionTest extends TestCase
      * @throws RuntimeError
      * @throws SyntaxError
      */
-    public function testRenderMenuBootstrap5(): void
+    #[DataProvider('bootstrapVersionProvider')]
+    public function testRenderMenuWithActiveDropdownStyles(int $bootstrapVersion): void
     {
-        /** @var TwigEnvironment $mockTwigEnvironment */
-        $mockTwigEnvironment = $this->mockTwigEnvironment();
-
-        $menuExtension = new MenuExtension(self::$mockMenus, 5);
-        $menu = $menuExtension->renderMenu($mockTwigEnvironment, 'main');
+        $menuExtension = new MenuExtension(self::$mockMenus, $bootstrapVersion, true, true);
+        $menu = $menuExtension->renderMenu($this->createTwigEnvironment('app_dropdown_item_8_route'), 'main');
 
         $this->assertMatchesSnapshot($menu);
     }
@@ -249,76 +244,60 @@ final class MenuExtensionTest extends TestCase
      * @throws RuntimeError
      * @throws SyntaxError
      */
-    public function testRenderMenuBootstrap5WithActiveDropdownStyles(): void
+    public function testRenderUnconfiguredMenuThrows(): void
     {
-        /** @var TwigEnvironment $mockTwigEnvironment */
-        $mockTwigEnvironment = $this->mockTwigEnvironment('app_dropdown_item_8_route');
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Menu missing is not configured');
 
-        $menuExtension = new MenuExtension(self::$mockMenus, 5, true, true);
-        $menu = $menuExtension->renderMenu($mockTwigEnvironment, 'main');
-
-        $this->assertMatchesSnapshot($menu);
+        (new MenuExtension(self::$mockMenus, 5))->renderMenu($this->createTwigEnvironment(), 'missing');
     }
 
     /**
-     * @param mixed $activeRoute
-     *
+     * @return iterable<string, array{int}>
+     */
+    public static function bootstrapVersionProvider(): iterable
+    {
+        yield 'Bootstrap 4' => [4];
+
+        yield 'Bootstrap 5' => [5];
+
+        yield 'Bootstrap 6' => [6];
+    }
+
+    /**
      * @throws LoaderError
      */
-    private function mockTwigEnvironment(string $activeRoute = 'app_link_1_route'): MockObject
+    private function createTwigEnvironment(string $activeRoute = 'app_link_1_route'): TwigEnvironment
     {
-        $loader = new FilesystemLoader([], $this->rootPath);
+        $loader = new FilesystemLoader([], \dirname(__DIR__, 3));
         $loader->addPath('Resources/views', 'BootstrapMenu');
 
-        /** @var MockObject|TwigEnvironment $twigMock */
-        $twigMock = $this->getMockBuilder(TwigEnvironment::class)
-            ->setConstructorArgs([$loader])
-            ->setMethods(['getExtension'])
-            ->getMock()
-        ;
+        $twig = new TwigEnvironment($loader, ['strict_variables' => true]);
 
-        $twigMock->addGlobal('app', [
+        $twig->addGlobal('app', [
             'request' => [
                 'attributes' => new class($activeRoute) {
-                    private $activeRoute;
-
-                    public function __construct(string $activeRoute)
+                    public function __construct(private readonly string $activeRoute)
                     {
-                        $this->activeRoute = $activeRoute;
                     }
 
                     public function get(string $name): ?string
                     {
-                        switch ($name) {
-                            case '_route':
-                                return $this->activeRoute;
-
-                            default:
-                                return null;
-                        }
+                        return '_route' === $name ? $this->activeRoute : null;
                     }
                 },
             ],
         ]);
 
-        $securityExtensionMock = $this->getMockBuilder(SecurityExtension::class)
-            ->disableOriginalConstructor()
-            ->setMethods(['isGranted', 'getDefaultStrategy'])
-            ->getMock()
-        ;
-
-        $securityExtensionMock
+        $authorizationChecker = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorizationChecker
             ->method('isGranted')
-            ->willReturnCallback(static fn ($expression) => \in_array($expression, ['ROLE_USER', 'ROLE_SUPPORT'], true))
+            ->willReturnCallback(static fn ($attribute): bool => \in_array($attribute, ['ROLE_USER', 'ROLE_SUPPORT'], true))
         ;
 
-        $twigMock
-            ->expects(self::any())
-            ->method('getExtension')
-            ->willReturn($securityExtensionMock)
-        ;
+        $twig->addExtension(new SecurityExtension($authorizationChecker));
 
-        $pathFunction = new TwigFunction('path', static function ($route, $routeParameters = []): string {
+        $twig->addFunction(new TwigFunction('path', static function (string $route, array $routeParameters = []): string {
             $path = '/' . str_replace('_', '-', $route);
 
             if (\count($routeParameters) > 0) {
@@ -326,10 +305,8 @@ final class MenuExtensionTest extends TestCase
             }
 
             return $path;
-        });
+        }));
 
-        $twigMock->addFunction($pathFunction);
-
-        return $twigMock;
+        return $twig;
     }
 }
