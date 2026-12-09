@@ -15,23 +15,14 @@ use Twig\TwigFunction;
 class MenuExtension extends AbstractExtension
 {
     /**
-     * @var string[]
+     * @param array<string, array{items: array<string, array<string, mixed>>}> $menus
      */
-    private $menus;
-    private $bootstrapVersion;
-    private $dropdownActiveStyle;
-    private $dropdownItemActiveStyle;
-
     public function __construct(
-        array $menus,
-        int $bootstrapVersion,
-        bool $dropdownActiveStyle = false,
-        bool $dropdownItemActiveStyle = false
+        private readonly array $menus,
+        private readonly int $bootstrapVersion,
+        private readonly bool $dropdownActiveStyle = false,
+        private readonly bool $dropdownItemActiveStyle = false,
     ) {
-        $this->menus = $menus;
-        $this->bootstrapVersion = $bootstrapVersion;
-        $this->dropdownActiveStyle = $dropdownActiveStyle;
-        $this->dropdownItemActiveStyle = $dropdownItemActiveStyle;
     }
 
     public function getFunctions(): array
@@ -103,7 +94,7 @@ class MenuExtension extends AbstractExtension
 
             foreach ($menuItem['roles'] as $role) {
                 // Negated roles take precedence over regular roles, test them first.
-                if ('!' === substr($role, 0, 1)) {
+                if (str_starts_with($role, '!')) {
                     $role = ltrim($role, '!');
 
                     if ($securityExtension->isGranted($role)) {
@@ -116,7 +107,7 @@ class MenuExtension extends AbstractExtension
 
             if (!$negated) {
                 foreach ($menuItem['roles'] as $role) {
-                    if ('!' !== substr($role, 0, 1) && $securityExtension->isGranted($role)) {
+                    if (!str_starts_with($role, '!') && $securityExtension->isGranted($role)) {
                         $granted = true;
 
                         break;

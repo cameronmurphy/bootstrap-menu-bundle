@@ -240,19 +240,6 @@ final class MenuExtensionTest extends TestCase
     }
 
     /**
-     * @throws LoaderError
-     * @throws RuntimeError
-     * @throws SyntaxError
-     */
-    public function testRenderUnconfiguredMenuThrows(): void
-    {
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('Menu missing is not configured');
-
-        (new MenuExtension(self::$mockMenus, 5))->renderMenu($this->createTwigEnvironment(), 'missing');
-    }
-
-    /**
      * @return iterable<string, array{int}>
      */
     public static function bootstrapVersionProvider(): iterable
@@ -266,11 +253,24 @@ final class MenuExtensionTest extends TestCase
 
     /**
      * @throws LoaderError
+     * @throws RuntimeError
+     * @throws SyntaxError
+     */
+    public function testRenderUnconfiguredMenuThrows(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Menu missing is not configured');
+
+        (new MenuExtension(self::$mockMenus, 5))->renderMenu($this->createTwigEnvironment(), 'missing');
+    }
+
+    /**
+     * @throws LoaderError
      */
     private function createTwigEnvironment(string $activeRoute = 'app_link_1_route'): TwigEnvironment
     {
         $loader = new FilesystemLoader([], \dirname(__DIR__, 3));
-        $loader->addPath('Resources/views', 'BootstrapMenu');
+        $loader->addPath('templates', 'BootstrapMenu');
 
         $twig = new TwigEnvironment($loader, ['strict_variables' => true]);
 
@@ -289,7 +289,7 @@ final class MenuExtensionTest extends TestCase
             ],
         ]);
 
-        $authorizationChecker = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorizationChecker = self::createStub(AuthorizationCheckerInterface::class);
         $authorizationChecker
             ->method('isGranted')
             ->willReturnCallback(static fn ($attribute): bool => \in_array($attribute, ['ROLE_USER', 'ROLE_SUPPORT'], true))

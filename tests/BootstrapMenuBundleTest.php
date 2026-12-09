@@ -2,24 +2,33 @@
 
 declare(strict_types=1);
 
-namespace Camurphy\BootstrapMenuBundle\Tests\DependencyInjection;
+namespace Camurphy\BootstrapMenuBundle\Tests;
 
-use Camurphy\BootstrapMenuBundle\DependencyInjection\BootstrapMenuExtension;
-use Camurphy\BootstrapMenuBundle\DependencyInjection\Configuration;
+use Camurphy\BootstrapMenuBundle\BootstrapMenuBundle;
 use Camurphy\BootstrapMenuBundle\Twig\Extension\MenuExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
 /**
  * @internal
  */
-#[CoversClass(BootstrapMenuExtension::class)]
-#[CoversClass(Configuration::class)]
-final class BootstrapMenuExtensionTest extends TestCase
+#[CoversClass(BootstrapMenuBundle::class)]
+final class BootstrapMenuBundleTest extends TestCase
 {
     private const SERVICE_ID = 'camurphy.bootstrap_menu.twig.menu_extension';
+
+    public function testExtensionAlias(): void
+    {
+        self::assertSame('bootstrap_menu', (new BootstrapMenuBundle())->getContainerExtension()->getAlias());
+    }
+
+    public function testPathContainsTemplates(): void
+    {
+        self::assertFileExists((new BootstrapMenuBundle())->getPath() . '/templates/link.html.twig');
+    }
 
     public function testDefaults(): void
     {
@@ -79,8 +88,11 @@ final class BootstrapMenuExtensionTest extends TestCase
 
     private function load(array $config): ContainerBuilder
     {
-        $container = new ContainerBuilder();
-        (new BootstrapMenuExtension())->load([$config], $container);
+        $container = new ContainerBuilder(new ParameterBag([
+            'kernel.environment' => 'test',
+            'kernel.build_dir' => sys_get_temp_dir(),
+        ]));
+        (new BootstrapMenuBundle())->getContainerExtension()->load([$config], $container);
 
         return $container;
     }

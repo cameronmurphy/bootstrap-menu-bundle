@@ -1,6 +1,14 @@
 CHANGELOG
 =========
 
+2.0.0
+-----
+- **BC break:** Requires PHP 8.1+ and Symfony 6.4+. Use 1.x for older versions.
+- **BC break:** The bundle now extends `AbstractBundle`, configuration and services are defined in `BootstrapMenuBundle`. The
+  `DependencyInjection\BootstrapMenuExtension` and `DependencyInjection\Configuration` classes have been removed.
+- **BC break:** Moved to the recommended bundle directory structure, classes are in `src/` and templates are in `templates/`.
+  Overriding templates from your application's `templates/bundles/BootstrapMenuBundle/` directory is unaffected.
+
 1.7.0
 -----
 - Added support for Symfony 8.

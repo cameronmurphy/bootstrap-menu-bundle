@@ -2,8 +2,8 @@
 <ruleset name="Provisor">
     <!-- Use PSR-2 as a base -->
     <rule ref="PSR2"/>
-    <file>DependencyInjection</file>
-    <file>Twig</file>
+    <file>src</file>
+    <file>tests</file>
 
     <!-- Scan only PHP files -->
     <arg name="extensions" value="php"/>
